@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## [미커밋]
+## 2026-11-28 | 5e357ec
 
 - checklist.md — 실기 테스트·다운로드 설치 확인 완료 표시
 - src/Latch.Server/Data/LatchDb.cs — AdminAccount에 Username 추가, Device·PairingCode에 AccountId FK 추가
