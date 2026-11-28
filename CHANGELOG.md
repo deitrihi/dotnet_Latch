@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## [미커밋]
+## 2026-11-20 | 17fef1f
 
 - scripts/uninstall-agent.bat — 더블클릭 제거: 관리자 상승, Y/N 확인, 임시 복사본으로 uninstall-agent.ps1 실행 (설치 폴더 안에서도 동작)
 - scripts/uninstall-agent.ps1 — 작업 위치를 TEMP로 옮겨 설치 폴더 삭제 실패 방지, 남은 폴더 경고
