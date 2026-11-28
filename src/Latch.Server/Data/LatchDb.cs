@@ -11,21 +11,25 @@ public class LatchDb(DbContextOptions<LatchDb> options) : DbContext(options)
 
     protected override void OnModelCreating(ModelBuilder b)
     {
+        b.Entity<AdminAccount>().HasIndex(a => a.Username).IsUnique();
         b.Entity<Device>().HasIndex(d => d.TokenHash).IsUnique();
         b.Entity<PairingCode>().HasKey(p => p.Code);
     }
 }
 
-/// <summary>부모 계정 (단일). 최초 실행 시 /Setup에서 생성.</summary>
+/// <summary>계정. 아이디·비밀번호 해시 보관.</summary>
 public class AdminAccount
 {
     public int Id { get; set; }
+    public string Username { get; set; } = "";
     public string PasswordHash { get; set; } = "";
 }
 
 public class Device
 {
     public Guid Id { get; set; }
+    /// <summary>이 디바이스를 소유한 계정 ID.</summary>
+    public int AccountId { get; set; }
     public string Name { get; set; } = "";
     /// <summary>디바이스 토큰의 SHA-256. 원문 토큰은 저장하지 않는다.</summary>
     public string TokenHash { get; set; } = "";
@@ -46,5 +50,7 @@ public class Device
 public class PairingCode
 {
     public string Code { get; set; } = "";
+    /// <summary>이 코드를 발급한 계정 ID.</summary>
+    public int AccountId { get; set; }
     public DateTime ExpiresAtUtc { get; set; }
 }

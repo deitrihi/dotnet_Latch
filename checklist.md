@@ -34,7 +34,7 @@
 
 ## 5. 마무리
 - [x] 로컬 통합 테스트 (서버 + 에이전트 1대, 빈 정책·잠금 push까지)
-- [ ] 실기 잠금 화면·앱/사이트 차단 테스트 (자녀 PC 또는 표준 계정)
+- [x] 실기 잠금 화면·앱/사이트 차단 테스트 (자녀 PC 또는 표준 계정)
 - [x] 설치 가이드 README + 설치/제거 스크립트
 - [x] 호스팅 결정 → UGREEN DXP2800 Docker
 - [x] Dockerfile (linux/amd64) + docker-compose.yml (`/data` 볼륨) — 빌드·컨테이너 실행·재시작 후 유지 확인
@@ -46,4 +46,4 @@
 ## 6. 설치 패키지 다운로드
 - [x] Docker 빌드에서 win-x64 패키지 zip 생성 (EnableWindowsTargeting, NAS에서 교차 빌드 확인)
 - [x] /download/agent (로그인 필요) + 메인 화면 안내
-- [ ] NAS 배포 후 실제 다운로드·설치 확인
+- [x] NAS 배포 후 실제 다운로드·설치 확인

@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## [미커밋]
+
+- checklist.md — 실기 테스트·다운로드 설치 확인 완료 표시
+- src/Latch.Server/Data/LatchDb.cs — AdminAccount에 Username 추가, Device·PairingCode에 AccountId FK 추가
+- src/Latch.Server/Services/DeviceService.cs — CreatePairingCodeAsync·UpdatePolicyAsync에 accountId 파라미터 추가, GetDevicesAsync 신규
+- src/Latch.Server/Program.cs — ApplySchemaUpdates(기존 DB 컬럼 추가), /Register 익명 허용
+- src/Latch.Server/Pages/Login.cshtml(.cs) — 아이디 필드 추가, 클레임에 계정 ID 포함
+- src/Latch.Server/Pages/Register.cshtml(.cs) — 신규: 자유 가입 페이지
+- src/Latch.Server/Pages/Setup.cshtml(.cs) — /Register로 리다이렉트 (하위 호환)
+- src/Latch.Server/Pages/Index.cshtml.cs — 로그인 계정의 PC만 조회
+- src/Latch.Server/Pages/Device.cshtml.cs — 소유자 확인 추가
+- src/Latch.Server/Pages/Shared/_Layout.cshtml — 헤더에 로그인 아이디 표시
+- tests/Latch.Tests/ServerTests.cs — 계정 분리 테스트 추가, SeedAccountAsync·LoginOnlyAsync 헬퍼 도입
+
 ## 2026-11-20 | 17fef1f
 
 - scripts/uninstall-agent.bat — 더블클릭 제거: 관리자 상승, Y/N 확인, 임시 복사본으로 uninstall-agent.ps1 실행 (설치 폴더 안에서도 동작)

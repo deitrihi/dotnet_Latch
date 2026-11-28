@@ -1,4 +1,5 @@
 // 디바이스 상세 페이지 모델: 잠금/차단 목록 변경, 연결 목록 조회, 삭제
+using System.Security.Claims;
 using Latch.Server.Data;
 using Latch.Server.Services;
 using Latch.Shared;
@@ -14,11 +15,13 @@ public class DeviceModel(LatchDb db, DeviceService devices, ConnectionTracker tr
     public ConnectionSnapshot? Snapshot { get; private set; }
     public string[] Dropped { get; private set; } = [];
 
+    private int AccountId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
     public async Task<IActionResult> OnGetAsync(Guid id) => await LoadAsync(id) ? Page() : NotFound();
 
     public async Task<IActionResult> OnPostLockAsync(Guid id, bool locked, string? message, string? back)
     {
-        var ok = await devices.UpdatePolicyAsync(id, d =>
+        var ok = await devices.UpdatePolicyAsync(id, AccountId, d =>
         {
             d.Locked = locked;
             d.LockMessage = (message ?? "").Trim();
@@ -34,14 +37,13 @@ public class DeviceModel(LatchDb db, DeviceService devices, ConnectionTracker tr
         var cleanApps = PolicyRules.NormalizeList(appLines, PolicyRules.NormalizeApp);
         var cleanDomains = PolicyRules.NormalizeList(domainLines, PolicyRules.NormalizeDomain);
 
-        var ok = await devices.UpdatePolicyAsync(id, d =>
+        var ok = await devices.UpdatePolicyAsync(id, AccountId, d =>
         {
             d.BlockedApps = string.Join('\n', cleanApps);
             d.BlockedDomains = string.Join('\n', cleanDomains);
         });
         if (!ok) return NotFound();
 
-        // 정규화에서 버려진 입력은 화면에 알려준다
         Dropped = appLines.Where(l => PolicyRules.NormalizeApp(l) is null)
             .Concat(domainLines.Where(l => PolicyRules.NormalizeDomain(l) is null))
             .ToArray();
@@ -54,7 +56,7 @@ public class DeviceModel(LatchDb db, DeviceService devices, ConnectionTracker tr
     public async Task<IActionResult> OnPostDeleteAsync(Guid id)
     {
         var device = await db.Devices.FindAsync(id);
-        if (device is not null)
+        if (device is not null && device.AccountId == AccountId)
         {
             db.Devices.Remove(device);
             await db.SaveChangesAsync();
@@ -65,7 +67,7 @@ public class DeviceModel(LatchDb db, DeviceService devices, ConnectionTracker tr
     private async Task<bool> LoadAsync(Guid id)
     {
         var device = await db.Devices.FindAsync(id);
-        if (device is null) return false;
+        if (device is null || device.AccountId != AccountId) return false;
         Device = device;
         Online = tracker.IsOnline(id);
         Snapshot = DeviceService.ReadSnapshot(device);

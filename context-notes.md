@@ -73,6 +73,15 @@
 - 원인: `value="@(!d.Locked)"`처럼 bool을 속성에 넣으면 Razor가 boolean 속성으로 처리 → true면 `value="value"`, false면 속성 제거. 서버가 "value"를 bool로 못 읽어 false로 처리.
 - 수정: 문자열 `"true"/"false"`로 출력. **Razor 속성에 bool을 직접 넣지 말 것.**
 
+## 2026-11-28 — 다중 계정 지원
+
+- `/Register` 페이지 신규 추가 (자유 가입, 아이디 2~32자 + 비밀번호 8자 이상). `/Setup`은 하위 호환용 리다이렉트만 남김.
+- `AdminAccount`에 `Username` 추가, `Device`·`PairingCode`에 `AccountId` FK 추가.
+- 기존 NAS DB 호환: `EnsureCreated` 유지 + `ALTER TABLE ADD COLUMN ... DEFAULT` 로 없는 컬럼만 추가 (기존 계정 Username=`admin`, 기존 디바이스 AccountId=`1`). 이미 있는 컬럼은 예외를 무시.
+- `LoginModel` 클레임에 `ClaimTypes.NameIdentifier = account.Id` 추가. 이전 쿠키는 무효화됨 — NAS 재배포 후 재로그인 필요.
+- `DeviceService.UpdatePolicyAsync`에 `accountId` 파라미터 추가 → 다른 계정 디바이스 수정 불가.
+- 테스트 헬퍼: `SeedAccountAsync`(DB 직접 삽입)·`LoginOnlyAsync`로 레이트리밋 소진 없이 다중 계정 준비.
+
 ## 2026-11-20 — 제거 프로그램 (uninstall-agent.bat)
 - 설치 시 스크립트도 `C:\Program Files\Latch`에 복사되므로 **설치 폴더 안에서 실행되는 경우**를 기본으로 설계.
   - ps1: 시작 시 `Set-Location $env:TEMP` (작업 위치가 설치 폴더면 삭제 실패). 남은 폴더는 경고로 표시 (이전엔 SilentlyContinue로 조용히 실패).

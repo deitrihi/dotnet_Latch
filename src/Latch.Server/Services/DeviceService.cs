@@ -16,7 +16,7 @@ public class DeviceService(LatchDb db, IHubContext<DeviceHub> hub, TimeProvider 
     private const string CodeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     public static readonly TimeSpan PairingCodeLifetime = TimeSpan.FromMinutes(10);
 
-    public async Task<PairingCode> CreatePairingCodeAsync()
+    public async Task<PairingCode> CreatePairingCodeAsync(int accountId)
     {
         var now = clock.GetUtcNow().UtcDateTime;
         await db.PairingCodes.Where(p => p.ExpiresAtUtc <= now).ExecuteDeleteAsync();
@@ -24,6 +24,7 @@ public class DeviceService(LatchDb db, IHubContext<DeviceHub> hub, TimeProvider 
         var code = new PairingCode
         {
             Code = RandomNumberGenerator.GetString(CodeAlphabet, 8),
+            AccountId = accountId,
             ExpiresAtUtc = now + PairingCodeLifetime,
         };
         db.PairingCodes.Add(code);
@@ -39,6 +40,7 @@ public class DeviceService(LatchDb db, IHubContext<DeviceHub> hub, TimeProvider 
         var entry = await db.PairingCodes.FindAsync(code);
         if (entry is null) return null;
 
+        var accountId = entry.AccountId;
         db.PairingCodes.Remove(entry);
         if (entry.ExpiresAtUtc <= now)
         {
@@ -51,6 +53,7 @@ public class DeviceService(LatchDb db, IHubContext<DeviceHub> hub, TimeProvider 
         var device = new Device
         {
             Id = Guid.NewGuid(),
+            AccountId = accountId,
             Name = name.Length == 0 ? "자녀 PC" : name[..Math.Min(name.Length, 64)],
             TokenHash = HashToken(token),
             CreatedAtUtc = now,
@@ -63,11 +66,14 @@ public class DeviceService(LatchDb db, IHubContext<DeviceHub> hub, TimeProvider 
     public Task<Device?> FindByTokenAsync(string token) =>
         db.Devices.FirstOrDefaultAsync(d => d.TokenHash == HashToken(token));
 
-    /// <summary>정책을 수정하고 버전을 올린 뒤, 접속 중인 에이전트에 즉시 전송.</summary>
-    public async Task<bool> UpdatePolicyAsync(Guid id, Action<Device> change)
+    public Task<List<Device>> GetDevicesAsync(int accountId) =>
+        db.Devices.Where(d => d.AccountId == accountId).OrderBy(d => d.Name).ToListAsync();
+
+    /// <summary>정책을 수정하고 버전을 올린 뒤, 접속 중인 에이전트에 즉시 전송. 소유자 불일치 시 false.</summary>
+    public async Task<bool> UpdatePolicyAsync(Guid id, int accountId, Action<Device> change)
     {
         var device = await db.Devices.FindAsync(id);
-        if (device is null) return false;
+        if (device is null || device.AccountId != accountId) return false;
 
         change(device);
         device.PolicyVersion++;

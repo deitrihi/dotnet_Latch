@@ -41,6 +41,7 @@ builder.Services.AddRazorPages(o =>
     o.Conventions.AuthorizeFolder("/");
     o.Conventions.AllowAnonymousToPage("/Login");
     o.Conventions.AllowAnonymousToPage("/Setup");
+    o.Conventions.AllowAnonymousToPage("/Register");
 });
 builder.Services.AddSignalR();
 
@@ -67,7 +68,12 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
-    scope.ServiceProvider.GetRequiredService<LatchDb>().Database.EnsureCreated();
+{
+    var db = scope.ServiceProvider.GetRequiredService<LatchDb>();
+    db.Database.EnsureCreated();
+    // 기존 DB(EnsureCreated로 생성된)에 새 컬럼 추가. 이미 있으면 예외를 무시한다.
+    ApplySchemaUpdates(db);
+}
 
 app.UseForwardedHeaders();
 app.UseStaticFiles();
@@ -90,5 +96,18 @@ app.MapHub<DeviceHub>(AgentHub.Path);
 app.MapRazorPages();
 
 app.Run();
+
+static void ApplySchemaUpdates(LatchDb db)
+{
+    foreach (var sql in new[]
+    {
+        "ALTER TABLE AdminAccounts ADD COLUMN Username TEXT NOT NULL DEFAULT 'admin'",
+        "ALTER TABLE Devices ADD COLUMN AccountId INTEGER NOT NULL DEFAULT 1",
+        "ALTER TABLE PairingCodes ADD COLUMN AccountId INTEGER NOT NULL DEFAULT 1",
+    })
+    {
+        try { db.Database.ExecuteSqlRaw(sql); } catch { }
+    }
+}
 
 public partial class Program;
