@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## [미커밋]
+
+- src/Latch.Server/Program.cs — ApplySchemaUpdates 테이블명 AdminAccounts → Admins 수정 (EF Core는 DbSet 속성명을 테이블명으로 사용)
+
 ## 2026-11-28 | 4a7ab84
 
 - src/Latch.Server/Program.cs — ApplySchemaUpdates에서 NOT NULL 제거 (SQLite ALTER TABLE 호환성 버그 수정)

@@ -103,7 +103,7 @@ static void ApplySchemaUpdates(LatchDb db)
     // 새 행의 NOT NULL은 EF Core 모델이 보장하고, 기존 행은 DEFAULT로 채운다.
     foreach (var sql in new[]
     {
-        "ALTER TABLE AdminAccounts ADD COLUMN Username TEXT DEFAULT 'admin'",
+        "ALTER TABLE Admins ADD COLUMN Username TEXT DEFAULT 'admin'",
         "ALTER TABLE Devices ADD COLUMN AccountId INTEGER DEFAULT 1",
         "ALTER TABLE PairingCodes ADD COLUMN AccountId INTEGER DEFAULT 1",
     })
