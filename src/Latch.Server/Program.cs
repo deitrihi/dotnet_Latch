@@ -106,6 +106,7 @@ static void ApplySchemaUpdates(string dbPath)
     foreach (var sql in new[]
     {
         "ALTER TABLE Admins ADD COLUMN Username TEXT DEFAULT 'admin'",
+        "ALTER TABLE Admins ADD COLUMN Level INTEGER DEFAULT 0",
         "ALTER TABLE Devices ADD COLUMN AccountId INTEGER DEFAULT 1",
         "ALTER TABLE PairingCodes ADD COLUMN AccountId INTEGER DEFAULT 1",
     })

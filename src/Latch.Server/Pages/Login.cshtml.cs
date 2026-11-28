@@ -34,6 +34,7 @@ public class LoginModel(LatchDb db, IPasswordHasher<AdminAccount> hasher) : Page
         {
             new Claim(ClaimTypes.NameIdentifier, admin.Id.ToString()),
             new Claim(ClaimTypes.Name, admin.Username),
+            new Claim("level", admin.Level.ToString()),
         };
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         await HttpContext.SignInAsync(new ClaimsPrincipal(identity),

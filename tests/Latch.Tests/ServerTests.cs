@@ -27,12 +27,12 @@ public sealed class ServerTests : IDisposable
     }
 
     /// <summary>DB에 계정을 직접 삽입. 레이트리밋 소진 없이 계정을 준비할 때 사용.</summary>
-    private async Task<int> SeedAccountAsync(string username, string password = "test-pass-123")
+    private async Task<int> SeedAccountAsync(string username, string password = "test-pass-123", int level = 1)
     {
         using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<LatchDb>();
         var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<AdminAccount>>();
-        var account = new AdminAccount { Username = username };
+        var account = new AdminAccount { Username = username, Level = level };
         account.PasswordHash = hasher.HashPassword(account, password);
         db.Admins.Add(account);
         await db.SaveChangesAsync();
@@ -256,6 +256,18 @@ public sealed class ServerTests : IDisposable
         var bobClient = await LoginOnlyAsync("bob");
         var res = await bobClient.GetAsync($"/Device/{pair.DeviceId}");
         Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
+    }
+
+    [Fact]
+    public async Task Admin_Level0_CanAccessOtherAccountDevice()
+    {
+        var aliceId = await SeedAccountAsync("alice");
+        var pair = await PairAsync(aliceId);
+
+        await SeedAccountAsync("admin-user", level: 0);
+        var adminClient = await LoginOnlyAsync("admin-user");
+        var res = await adminClient.GetAsync($"/Device/{pair.DeviceId}");
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
     }
 
     [Fact]

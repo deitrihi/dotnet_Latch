@@ -20,13 +20,15 @@ public class IndexModel(DeviceService deviceService, ConnectionTracker tracker, 
     public PairingCode? NewCode { get; private set; }
 
     private int AccountId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    private int Level => int.Parse(User.FindFirstValue("level") ?? "1");
+    private int? FilterAccountId => Level == 0 ? null : AccountId;
 
-    public async Task OnGetAsync() => Devices = await deviceService.GetDevicesAsync(AccountId);
+    public async Task OnGetAsync() => Devices = await deviceService.GetDevicesAsync(FilterAccountId);
 
     public async Task OnPostCreateCodeAsync()
     {
         NewCode = await deviceService.CreatePairingCodeAsync(AccountId);
-        Devices = await deviceService.GetDevicesAsync(AccountId);
+        Devices = await deviceService.GetDevicesAsync(FilterAccountId);
     }
 
     public static string FormatTime(DateTime? utc) =>

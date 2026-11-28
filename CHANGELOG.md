@@ -2,7 +2,13 @@
 
 ## [미커밋]
 
-- src/Latch.Server/Program.cs — ApplySchemaUpdates를 EF Core 연결 풀 밖의 raw SqliteConnection으로 교체 (EF Core DbContext 연결 충돌로 ALTER TABLE 실패하던 문제 수정)
+- src/Latch.Server/Data/LatchDb.cs — AdminAccount에 Level 필드 추가 (0=admin 권한체크 없음, 1=일반 사용자 기본값)
+- src/Latch.Server/Program.cs — ApplySchemaUpdates에 Level 컬럼 추가 (기존 admin 계정은 DEFAULT 0)
+- src/Latch.Server/Pages/Login.cshtml.cs — 로그인 클레임에 level 추가
+- src/Latch.Server/Services/DeviceService.cs — GetDevicesAsync·UpdatePolicyAsync accountId를 int?로 변경 (null이면 소유자 체크 없음)
+- src/Latch.Server/Pages/Index.cshtml.cs — Level 0 계정은 모든 디바이스 조회
+- src/Latch.Server/Pages/Device.cshtml.cs — Level 0 계정은 소유자 체크 우회
+- tests/Latch.Tests/ServerTests.cs — SeedAccountAsync level 파라미터 추가, Admin_Level0_CanAccessOtherAccountDevice 테스트 추가
 
 ## 2026-11-28 | 4a7ab84
 

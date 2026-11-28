@@ -16,12 +16,14 @@ public class DeviceModel(LatchDb db, DeviceService devices, ConnectionTracker tr
     public string[] Dropped { get; private set; } = [];
 
     private int AccountId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    private int Level => int.Parse(User.FindFirstValue("level") ?? "1");
+    private int? FilterAccountId => Level == 0 ? null : AccountId;
 
     public async Task<IActionResult> OnGetAsync(Guid id) => await LoadAsync(id) ? Page() : NotFound();
 
     public async Task<IActionResult> OnPostLockAsync(Guid id, bool locked, string? message, string? back)
     {
-        var ok = await devices.UpdatePolicyAsync(id, AccountId, d =>
+        var ok = await devices.UpdatePolicyAsync(id, FilterAccountId, d =>
         {
             d.Locked = locked;
             d.LockMessage = (message ?? "").Trim();
@@ -37,7 +39,7 @@ public class DeviceModel(LatchDb db, DeviceService devices, ConnectionTracker tr
         var cleanApps = PolicyRules.NormalizeList(appLines, PolicyRules.NormalizeApp);
         var cleanDomains = PolicyRules.NormalizeList(domainLines, PolicyRules.NormalizeDomain);
 
-        var ok = await devices.UpdatePolicyAsync(id, AccountId, d =>
+        var ok = await devices.UpdatePolicyAsync(id, FilterAccountId, d =>
         {
             d.BlockedApps = string.Join('\n', cleanApps);
             d.BlockedDomains = string.Join('\n', cleanDomains);
@@ -56,7 +58,7 @@ public class DeviceModel(LatchDb db, DeviceService devices, ConnectionTracker tr
     public async Task<IActionResult> OnPostDeleteAsync(Guid id)
     {
         var device = await db.Devices.FindAsync(id);
-        if (device is not null && device.AccountId == AccountId)
+        if (device is not null && (FilterAccountId is null || device.AccountId == AccountId))
         {
             db.Devices.Remove(device);
             await db.SaveChangesAsync();
@@ -67,7 +69,7 @@ public class DeviceModel(LatchDb db, DeviceService devices, ConnectionTracker tr
     private async Task<bool> LoadAsync(Guid id)
     {
         var device = await db.Devices.FindAsync(id);
-        if (device is null || device.AccountId != AccountId) return false;
+        if (device is null || (FilterAccountId is not null && device.AccountId != AccountId)) return false;
         Device = device;
         Online = tracker.IsOnline(id);
         Snapshot = DeviceService.ReadSnapshot(device);

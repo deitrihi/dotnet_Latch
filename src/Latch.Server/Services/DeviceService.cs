@@ -66,14 +66,16 @@ public class DeviceService(LatchDb db, IHubContext<DeviceHub> hub, TimeProvider 
     public Task<Device?> FindByTokenAsync(string token) =>
         db.Devices.FirstOrDefaultAsync(d => d.TokenHash == HashToken(token));
 
-    public Task<List<Device>> GetDevicesAsync(int accountId) =>
-        db.Devices.Where(d => d.AccountId == accountId).OrderBy(d => d.Name).ToListAsync();
+    public Task<List<Device>> GetDevicesAsync(int? accountId) =>
+        accountId is null
+            ? db.Devices.OrderBy(d => d.Name).ToListAsync()
+            : db.Devices.Where(d => d.AccountId == accountId).OrderBy(d => d.Name).ToListAsync();
 
-    /// <summary>정책을 수정하고 버전을 올린 뒤, 접속 중인 에이전트에 즉시 전송. 소유자 불일치 시 false.</summary>
-    public async Task<bool> UpdatePolicyAsync(Guid id, int accountId, Action<Device> change)
+    /// <summary>정책을 수정하고 버전을 올린 뒤, 접속 중인 에이전트에 즉시 전송. accountId null이면 소유자 체크 없음.</summary>
+    public async Task<bool> UpdatePolicyAsync(Guid id, int? accountId, Action<Device> change)
     {
         var device = await db.Devices.FindAsync(id);
-        if (device is null || device.AccountId != accountId) return false;
+        if (device is null || (accountId is not null && device.AccountId != accountId)) return false;
 
         change(device);
         device.PolicyVersion++;

@@ -23,6 +23,8 @@ public class AdminAccount
     public int Id { get; set; }
     public string Username { get; set; } = "";
     public string PasswordHash { get; set; } = "";
+    /// <summary>0 = admin (권한 체크 없음), 1 = 일반 사용자. 신규 가입 기본값.</summary>
+    public int Level { get; set; } = 1;
 }
 
 public class Device
