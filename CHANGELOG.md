@@ -2,7 +2,7 @@
 
 ## [미커밋]
 
-- src/Latch.Server/Program.cs — ApplySchemaUpdates 테이블명 AdminAccounts → Admins 수정 (EF Core는 DbSet 속성명을 테이블명으로 사용)
+- src/Latch.Server/Program.cs — ApplySchemaUpdates를 EF Core 연결 풀 밖의 raw SqliteConnection으로 교체 (EF Core DbContext 연결 충돌로 ALTER TABLE 실패하던 문제 수정)
 
 ## 2026-11-28 | 4a7ab84
 

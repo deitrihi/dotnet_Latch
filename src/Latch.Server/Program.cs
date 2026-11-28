@@ -67,13 +67,13 @@ builder.Services.Configure<ForwardedHeadersOptions>(o =>
 
 var app = builder.Build();
 
+var dbPath = Path.Combine(dataDir, "latch.db");
+
 using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<LatchDb>();
-    db.Database.EnsureCreated();
-    // 기존 DB(EnsureCreated로 생성된)에 새 컬럼 추가. 이미 있으면 예외를 무시한다.
-    ApplySchemaUpdates(db);
-}
+    scope.ServiceProvider.GetRequiredService<LatchDb>().Database.EnsureCreated();
+
+// EF Core 연결 풀과 분리된 별도 연결로 스키마 업데이트. 이미 있는 컬럼은 예외를 무시.
+ApplySchemaUpdates(dbPath);
 
 app.UseForwardedHeaders();
 app.UseStaticFiles();
@@ -97,10 +97,12 @@ app.MapRazorPages();
 
 app.Run();
 
-static void ApplySchemaUpdates(LatchDb db)
+static void ApplySchemaUpdates(string dbPath)
 {
-    // NOT NULL은 ALTER TABLE ADD COLUMN에서 SQLite 버전 호환성 문제가 있으므로 제외.
-    // 새 행의 NOT NULL은 EF Core 모델이 보장하고, 기존 행은 DEFAULT로 채운다.
+    // EF Core 연결 풀 밖에서 직접 DDL 실행. 이미 있는 컬럼은 예외를 무시.
+    // NOT NULL은 SQLite ALTER TABLE 호환성 문제로 제외 — 새 행은 EF Core 모델이 보장.
+    using var conn = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={dbPath}");
+    conn.Open();
     foreach (var sql in new[]
     {
         "ALTER TABLE Admins ADD COLUMN Username TEXT DEFAULT 'admin'",
@@ -108,7 +110,13 @@ static void ApplySchemaUpdates(LatchDb db)
         "ALTER TABLE PairingCodes ADD COLUMN AccountId INTEGER DEFAULT 1",
     })
     {
-        try { db.Database.ExecuteSqlRaw(sql); } catch { }
+        try
+        {
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = sql;
+            cmd.ExecuteNonQuery();
+        }
+        catch { }
     }
 }
 
