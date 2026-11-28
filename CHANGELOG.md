@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## [미커밋]
+
+- src/Latch.Server/Program.cs — ApplySchemaUpdates에서 NOT NULL 제거 (SQLite ALTER TABLE 호환성 버그 수정)
+
 ## 2026-11-28 | 5e357ec
 
 - checklist.md — 실기 테스트·다운로드 설치 확인 완료 표시

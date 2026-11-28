@@ -99,11 +99,13 @@ app.Run();
 
 static void ApplySchemaUpdates(LatchDb db)
 {
+    // NOT NULL은 ALTER TABLE ADD COLUMN에서 SQLite 버전 호환성 문제가 있으므로 제외.
+    // 새 행의 NOT NULL은 EF Core 모델이 보장하고, 기존 행은 DEFAULT로 채운다.
     foreach (var sql in new[]
     {
-        "ALTER TABLE AdminAccounts ADD COLUMN Username TEXT NOT NULL DEFAULT 'admin'",
-        "ALTER TABLE Devices ADD COLUMN AccountId INTEGER NOT NULL DEFAULT 1",
-        "ALTER TABLE PairingCodes ADD COLUMN AccountId INTEGER NOT NULL DEFAULT 1",
+        "ALTER TABLE AdminAccounts ADD COLUMN Username TEXT DEFAULT 'admin'",
+        "ALTER TABLE Devices ADD COLUMN AccountId INTEGER DEFAULT 1",
+        "ALTER TABLE PairingCodes ADD COLUMN AccountId INTEGER DEFAULT 1",
     })
     {
         try { db.Database.ExecuteSqlRaw(sql); } catch { }
