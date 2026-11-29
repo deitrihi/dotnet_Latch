@@ -1,4 +1,5 @@
 // Latch 서버 진입점: DB, 인증, SignalR, Razor Pages, 리버스 프록시 설정
+using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Latch.Server.Data;
 using Latch.Server.Hubs;
@@ -32,6 +33,15 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         o.LoginPath = "/Login";
         o.ExpireTimeSpan = TimeSpan.FromDays(14);
         o.SlidingExpiration = true;
+        // 다중 계정·레벨 도입 이전 쿠키는 계정 ID·level 클레임이 없어 페이지에서 500 → 거부하고 재로그인 유도
+        o.Events.OnValidatePrincipal = async ctx =>
+        {
+            if (ctx.Principal?.FindFirst(ClaimTypes.NameIdentifier) is null || ctx.Principal.FindFirst("level") is null)
+            {
+                ctx.RejectPrincipal();
+                await ctx.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            }
+        };
     })
     .AddScheme<AuthenticationSchemeOptions, DeviceAuthHandler>(DeviceAuthHandler.SchemeName, null);
 builder.Services.AddAuthorization();

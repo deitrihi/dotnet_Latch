@@ -1,13 +1,17 @@
 // 서버 통합 테스트: 페어링, 디바이스 토큰 인증, 정책 push, 연결 보고
 using System.Net;
 using System.Net.Http.Json;
+using System.Security.Claims;
 using Latch.Server.Data;
 using Latch.Server.Services;
 using Latch.Shared;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace Latch.Tests;
 
@@ -277,5 +281,28 @@ public sealed class ServerTests : IDisposable
         var res = await client.GetAsync("/");
         Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
         Assert.StartsWith("/Login", res.Headers.Location!.PathAndQuery);
+    }
+
+    [Fact]
+    public async Task OldCookieWithoutAccountClaims_RedirectsToLogin()
+    {
+        // 다중 계정 이전에 발급된 쿠키: 계정 ID·level 클레임이 없음 → 500 대신 재로그인
+        var pair = await PairAsync(await SeedAccountAsync("parent"));
+        var options = _factory.Services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>()
+            .Get(CookieAuthenticationDefaults.AuthenticationScheme);
+        var identity = new ClaimsIdentity([new Claim(ClaimTypes.Name, "admin")], CookieAuthenticationDefaults.AuthenticationScheme);
+        var ticket = new AuthenticationTicket(new ClaimsPrincipal(identity), CookieAuthenticationDefaults.AuthenticationScheme);
+        var cookie = options.TicketDataFormat.Protect(ticket);
+
+        var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        foreach (var path in new[] { "/", $"/Device/{pair.DeviceId}" })
+        {
+            var req = new HttpRequestMessage(HttpMethod.Get, path);
+            req.Headers.Add("Cookie", $"{options.Cookie.Name}={cookie}");
+            var res = await client.SendAsync(req);
+
+            Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+            Assert.StartsWith("/Login", res.Headers.Location!.PathAndQuery);
+        }
     }
 }

@@ -2,6 +2,11 @@
 
 ## [미커밋]
 
+- src/Latch.Server/Program.cs — 계정 ID·level 클레임 없는 이전 로그인 쿠키를 거부해 재로그인 유도 (Index/Device 500 에러 수정)
+- tests/Latch.Tests/ServerTests.cs — OldCookieWithoutAccountClaims_RedirectsToLogin 테스트 추가
+
+## 2026-11-28 | dd4613d
+
 - src/Latch.Server/Data/LatchDb.cs — AdminAccount에 Level 필드 추가 (0=admin 권한체크 없음, 1=일반 사용자 기본값)
 - src/Latch.Server/Program.cs — ApplySchemaUpdates에 Level 컬럼 추가 (기존 admin 계정은 DEFAULT 0)
 - src/Latch.Server/Pages/Login.cshtml.cs — 로그인 클레임에 level 추가
