@@ -2,6 +2,8 @@
 
 ## [미커밋]
 
+## 2026-11-29 | a258869
+
 - src/Latch.Server/Program.cs — 계정 ID·level 클레임 없는 이전 로그인 쿠키를 거부해 재로그인 유도 (Index/Device 500 에러 수정)
 - tests/Latch.Tests/ServerTests.cs — OldCookieWithoutAccountClaims_RedirectsToLogin 테스트 추가
 
