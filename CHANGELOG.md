@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## [미커밋]
+## 2026-12-04 | 82e2c2b
 
 - android/app/build.gradle.kts — local.properties의 키로 릴리스 APK 서명 (키 없으면 서명 생략)
 - README.md — 릴리스 빌드·서명 키 설정, 갤럭시 자동 차단·Play 프로텍트 설치 안내 추가
