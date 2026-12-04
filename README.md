@@ -1,15 +1,16 @@
 # Latch — 자녀 PC 원격 관리
 
-부모가 웹에서 자녀 Windows PC를 **잠그고**, **앱·사이트를 차단**하고, **네트워크 연결을 확인**하는 도구입니다.
-서버는 NAS(Docker)에서, 에이전트는 자녀 PC에서 Windows 서비스로 실행됩니다.
+부모가 웹에서 자녀 Windows PC와 안드로이드 기기를 **잠그고**, **앱·사이트를 차단**하고, **네트워크 연결을 확인**하는 도구입니다.
+서버는 NAS(Docker)에서, 에이전트는 자녀 PC에서 Windows 서비스로, 안드로이드에서는 앱으로 실행됩니다.
 
 ```
 [부모 브라우저] ─HTTPS─▶ Nginx Proxy Manager ─▶ Latch.Server (NAS Docker :8085)
                                                     ▲ SignalR(WebSocket)
                                     자녀 PC: Latch.Agent (서비스) + Latch.LockUI (잠금 화면·트레이)
+                                    자녀 폰: Latch 앱 (android/)
 ```
 
-자녀 PC가 서버로 먼저 접속하므로 자녀 PC 쪽 포트 개방은 필요 없습니다.
+자녀 기기가 서버로 먼저 접속하므로 자녀 쪽 포트 개방은 필요 없습니다.
 
 ## 1. 서버 배포 (UGREEN NAS)
 
@@ -69,6 +70,41 @@ powershell -ExecutionPolicy Bypass -File .\install-agent.ps1 -ServerUrl https://
 서비스 중지·삭제 → 잠금 화면 종료 → **방화벽 규칙·hosts 차단 정리** → `C:\Program Files\Latch`, `C:\ProgramData\Latch` 삭제 순으로 진행합니다.
 폴더만 손으로 지우면 차단이 남으므로 반드시 이 파일로 제거하세요. 제거 후 웹에서도 **이 PC 삭제**를 누르세요.
 
+## 2-1. 자녀 안드로이드 설치 (Android 8.0 이상)
+
+### 빌드 (개발 PC에서)
+```sh
+cd android
+./gradlew assembleDebug   # JAVA_HOME = Android Studio의 jbr
+```
+`android/app/build/outputs/apk/debug/latch-agent-debug.apk`가 만들어집니다. Play 스토어 배포가 아니라 APK 직접 설치입니다.
+
+### 설치 (자녀 기기)
+1. APK를 기기로 옮겨 설치 (출처를 알 수 없는 앱 설치 허용 필요)
+2. Latch 앱 실행 → 서버 주소 확인 → 웹에서 발급한 **페어링 코드** 입력 → 연결
+3. 화면의 항목을 모두 **켜기**
+   - **접근성 서비스**: 앱 차단·잠금. Android 13+에서 회색으로 막혀 있으면 설정 → 앱 → Latch → ⋮ → **제한된 설정 허용** 후 다시 켭니다.
+   - **VPN**: 사이트 차단·접속 기록. 실제 인터넷 트래픽은 거치지 않고 DNS 조회만 거칩니다.
+   - **기기 관리자**: 삭제 방지
+   - **알림**, **배터리 최적화 제외**
+4. 권장: 설정 → 네트워크 → VPN → Latch → **상시 VPN**과 **VPN 없는 연결 차단** 켜기
+
+### 제거
+설정 → 보안 → 기기 관리자 앱 → Latch 해제 → 앱 삭제. 앱을 지우면 차단도 모두 풀립니다. 웹에서도 **이 기기 삭제**를 누르세요.
+
+### PC와 다른 점
+| 기능 | 안드로이드 동작 |
+|---|---|
+| 잠그기 | 전체화면 오버레이. **전화 앱·통화 화면은 잠금 중에도 사용 가능** |
+| 앱 차단 | 패키지명(`com.discord`) 입력. 인터넷만이 아니라 **실행 자체를 막고** 홈으로 보냄 |
+| 사이트 차단 | **하위 도메인까지 자동 차단** (`youtube.com` → `m.youtube.com` 포함) |
+| 네트워크 연결 | 최근 5분간 **조회한 도메인과 허용/차단 결과**. 어떤 앱이 조회했는지는 알 수 없음 |
+
+### 안드로이드 한계
+- 자녀가 설정에서 **접근성·VPN을 끄면 해당 기능이 멈춥니다.** 부모용 설정 잠금(예: 디지털 웰빙/Family Link의 설정 제한)과 함께 쓰세요.
+- **비공개 DNS(엄격 모드)**, 다른 VPN 앱, 브라우저 자체 보안 DNS를 쓰면 사이트 차단이 우회될 수 있습니다.
+- 방금 접속한 사이트는 기기의 DNS 캐시 때문에 차단이 몇 분 늦게 적용될 수 있습니다.
+
 ## 3. 사용
 
 | 기능 | 동작 |
@@ -103,3 +139,4 @@ dotnet run --project src/Latch.Server   # http://localhost:5xxx, 데이터는 sr
 | `Latch.Agent` | Windows 서비스: 방화벽·hosts·연결 감시·LockUI 관리 |
 | `Latch.LockUI` | 잠금 화면·트레이 아이콘 (사용자 세션) |
 | `Latch.Tests` | 단위·통합 테스트 |
+| `android/` | 안드로이드 에이전트 앱 (Kotlin, Gradle). 테스트: `./gradlew testDebugUnitTest` |

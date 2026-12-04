@@ -104,3 +104,13 @@
 - 사이트 차단은 VPN에 가짜 DNS 서버 IP 하나만 라우팅 → DNS 패킷만 앱으로 들어옴. 일반 트래픽은 VPN을 타지 않아 배터리·속도 영향 최소.
 - 네트워크 감시는 DNS 조회 기록으로 대체 — 안드로이드 10부터 `/proc/net/tcp` 접근 불가, 전체 트래픽 VPN(tun2socks) 없이는 앱별 연결을 알 수 없음. 기존 `ConnectionInfo` 계약에 담아 서버 변경 없이 표시 (ProcessName="DNS", RemoteAddress=도메인, State=허용/차단).
 - 잠금은 SYSTEM_ALERT_WINDOW 대신 **접근성 오버레이** — 권한 하나 줄고, 상태바 위까지 덮음.
+- 패키지명 검증에서 `Discord.exe`는 문법상 유효한 패키지명이라 통과됨 → `.exe`로 끝나면 거부 (PC 항목 오입력 방지).
+- **앱 안에 "관리 해제" 버튼을 두지 않음** — 자녀가 누를 수 있으면 우회 수단이 됨. 제거는 기기 관리자 해제 → 앱 삭제. 앱 삭제 시 VPN·접근성이 같이 사라져 PC(hosts·방화벽)와 달리 잔여 차단이 없음.
+- 잠금 중에도 **기본 전화 앱·통화 화면에서는 오버레이를 내림** — 부모 전화를 받을 수 있어야 함. 홈으로 나가면 다시 덮음.
+- 잠금 오버레이 사용 중 앱 차단은 생략 (어차피 가려짐). 알림창은 systemui 이벤트 때 닫음.
+- FGS `specialUse`는 Android 14+에서만 타입 전달 — 13 이하에 넘기면 매니페스트 타입 불일치 예외 가능.
+- `local.properties`는 `C\:/...` 형식 (역슬래시를 쓰면 lint PropertyEscape 오류). git 제외.
+- 에뮬레이터 확인 결과: 페어링·SignalR 연결·정책 push 정상, `m.youtube.com`/`naver.com` 차단·`google.com` 허용, Chrome 실행 시 홈으로 복귀, 잠금 오버레이가 홈·뒤로 키에도 유지, 해제 시 제거, 웹에 DNS 기록 17건 표시.
+- 이미 조회한 도메인(`youtube.com`)은 시스템 DNS 캐시 때문에 즉시 차단되지 않음 → README 한계에 명시. 캐시 만료(TTL) 후 차단됨.
+- 테스트 중 curl(Git Bash)이 한글 폼 값을 CP949로 보내 메시지가 깨졌음 — 앱·서버 문제 아님 (UTF-8로 보내면 정상).
+- `android/`는 서버 이미지와 무관 → `.dockerignore`·deploy.sh 전송 제외에 추가.

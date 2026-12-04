@@ -2,3 +2,5 @@
 *.sh text eol=lf
 # cmd는 LF 전용 .bat을 잘못 파싱할 수 있어 CRLF 고정
 *.bat text eol=crlf
+# Gradle wrapper 셸 스크립트도 LF 고정
+gradlew text eol=lf

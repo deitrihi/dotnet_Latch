@@ -2,6 +2,15 @@
 
 ## [미커밋]
 
+- android/ — Kotlin 안드로이드 에이전트 앱 신규 (페어링, SignalR 연결, 접근성 앱 차단·잠금 오버레이, DNS VPN 사이트 차단·조회 기록, 기기 관리자, 부팅 자동 시작, 단위 테스트)
+- src/Latch.Server/Pages/Device.cshtml — 안드로이드 기기 삭제 안내를 실제 제거 절차로 수정
+- README.md — 안드로이드 설치·제거·PC와 다른 점·한계 안내 추가
+- .dockerignore, deploy.sh — android/ 폴더를 Docker 컨텍스트와 NAS 전송에서 제외
+- .gitattributes — gradlew LF 고정
+- checklist.md, context-notes.md — Android 진행 상황·결정 기록
+
+## 2026-12-04 | 7947ea4
+
 - src/Latch.Shared/Contracts.cs — PairRequest에 Platform(기본 windows) 추가, DevicePlatform 상수·정규화 추가
 - src/Latch.Shared/PolicyRules.cs — 안드로이드 패키지명 정규화(NormalizeAndroidPackage)와 플랫폼별 AppNormalizer 추가
 - src/Latch.Server/Data/LatchDb.cs, Program.cs — Devices.Platform 컬럼 추가 (기존 행은 DEFAULT 'windows')

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 앱 이름과 시스템 설정 화면에 표시되는 안내 문구 -->
+<resources>
+    <string name="app_name">Latch</string>
+    <string name="accessibility_desc">부모님이 지정한 앱 실행을 막고, 원격 잠금 시 화면을 가립니다. 화면 내용은 읽지 않으며, 지금 열린 앱 이름만 확인합니다.</string>
+    <string name="admin_desc">Latch가 부모님 확인 없이 삭제되지 않도록 합니다.</string>
+</resources>
