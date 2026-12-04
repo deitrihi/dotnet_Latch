@@ -1,5 +1,5 @@
 // DNS 서버 주소 하나만 VPN으로 끌어와 차단 도메인은 NXDOMAIN, 나머지는 실제 DNS로 전달하는 로컬 VPN
-package dev.deitrihi.latch
+package com.deitrihi.latch
 
 import android.content.Intent
 import android.net.ConnectivityManager

@@ -1,5 +1,5 @@
 // 서버(Latch.Shared/Contracts.cs)와 주고받는 메시지 계약. 필드 이름은 서버 JSON(camelCase)과 일치해야 한다.
-package dev.deitrihi.latch
+package com.deitrihi.latch
 
 /** 서버가 내려보내는 정책. Version이 클수록 최신. */
 data class DevicePolicy(

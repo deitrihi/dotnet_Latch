@@ -1,5 +1,5 @@
 // DNS 패킷 해석·차단 응답·도메인 매칭·조회 기록 단위 테스트
-package dev.deitrihi.latch
+package com.deitrihi.latch
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

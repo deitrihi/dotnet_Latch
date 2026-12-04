@@ -172,6 +172,15 @@ public sealed class ServerTests : IDisposable
     }
 
     [Fact]
+    public async Task Privacy_IsPublicWithoutLogin()
+    {
+        var client = _factory.CreateClient(new() { AllowAutoRedirect = false });
+        var res = await client.GetAsync("/Privacy");
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Contains("개인정보처리방침", await res.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task Hub_RejectsUnknownToken()
     {
         await using var hub = CreateHub("bogus");

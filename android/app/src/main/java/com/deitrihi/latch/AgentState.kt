@@ -1,5 +1,5 @@
 // 페어링 정보·마지막 정책을 저장하고, 정책 변경을 서비스들에 알리는 앱 전역 상태
-package dev.deitrihi.latch
+package com.deitrihi.latch
 
 import android.content.Context
 import android.content.SharedPreferences

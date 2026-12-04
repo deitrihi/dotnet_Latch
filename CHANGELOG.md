@@ -1,5 +1,30 @@
 # CHANGELOG
 
+## 2026-12-04 | 8b10e75
+
+- src/Latch.Server/Pages/Privacy.cshtml — 개인정보처리방침 공개 페이지 신규 (/Privacy, Play 등록용)
+- src/Latch.Server/Program.cs — /Privacy 로그인 없이 허용
+- tests/Latch.Tests/ServerTests.cs — /Privacy 비로그인 접근 테스트
+
+## 2026-12-04 | aeda96f
+
+- android/ — 패키지명 dev.deitrihi.latch → com.deitrihi.latch (applicationId·namespace·소스 경로)
+- android/ — 기기 관리자 삭제 방지 제거 (AdminReceiver·device_admin.xml·권한 항목, Play 악성코드 정책)
+- android/MainActivity.kt, strings.xml — 접근성·VPN 켜기 전 데이터 고지·동의 대화상자, 배터리 안내 줄 분리
+- src/Latch.Server/Pages/Device.cshtml — 안드로이드 삭제 안내에서 기기 관리자 해제 단계 제거
+- README.md — 기기 관리자 항목 제거, 동의 안내·삭제 방법·한계 갱신
+- plan.md, checklist.md, context-notes.md — Play 내부 테스트 준비 결정 기록
+
+## 2026-12-04 | 3d2b701
+
+- android/AndroidManifest.xml — Play 감시 앱 정책용 isMonitoringTool=child_monitoring 표시 추가, REQUEST_IGNORE_BATTERY_OPTIMIZATIONS 권한 제거
+- android/MainActivity.kt — 배터리 최적화 제외를 직접 요청 대신 설정 목록 화면으로 안내 (Play 정책)
+
+## 2026-12-04 | 82e2c2b
+
+- android/app/build.gradle.kts — local.properties의 키로 릴리스 APK 서명 (키 없으면 서명 생략)
+- README.md — 릴리스 빌드·서명 키 설정, 갤럭시 자동 차단·Play 프로텍트 설치 안내 추가
+
 ## 2026-12-04 | 5e04f96
 
 - android/ — Kotlin 안드로이드 에이전트 앱 신규 (페어링, SignalR 연결, 접근성 앱 차단·잠금 오버레이, DNS VPN 사이트 차단·조회 기록, 기기 관리자, 부팅 자동 시작, 단위 테스트)

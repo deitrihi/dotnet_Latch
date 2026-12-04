@@ -75,22 +75,34 @@ powershell -ExecutionPolicy Bypass -File .\install-agent.ps1 -ServerUrl https://
 ### 빌드 (개발 PC에서)
 ```sh
 cd android
-./gradlew assembleDebug   # JAVA_HOME = Android Studio의 jbr
+./gradlew assembleRelease   # JAVA_HOME = Android Studio의 jbr
 ```
-`android/app/build/outputs/apk/debug/latch-agent-debug.apk`가 만들어집니다. Play 스토어 배포가 아니라 APK 직접 설치입니다.
+`android/app/build/outputs/apk/release/latch-agent-release.apk`가 만들어집니다. Play 스토어 배포가 아니라 APK 직접 설치입니다.
+
+릴리스 서명 키는 `android/local.properties`(Git 제외)에서 읽습니다. 업데이트 APK는 **같은 키로 서명해야** 덮어 설치됩니다.
+```properties
+KEYSTORE_FILE=C\:\\Users\\<사용자>\\.android\\<키 파일>
+KEYSTORE_PASSWORD=...
+KEY_ALIAS=...
+KEY_PASSWORD=...
+```
+키가 없으면 서명되지 않은 APK가 나오므로 그때는 `assembleDebug`를 쓰세요.
 
 ### 설치 (자녀 기기)
 1. APK를 기기로 옮겨 설치 (출처를 알 수 없는 앱 설치 허용 필요)
+   - **갤럭시**: 설정 → 보안 및 개인정보 보호 → **자동 차단**이 켜져 있으면 설치가 막힙니다. 잠시 끄고 설치하세요.
+   - **Play 프로텍트** 경고가 뜨면 세부정보 → **그래도 설치**. 버튼이 없으면 Play 스토어 → 프로필 → Play 프로텍트 → 설정에서 앱 검사를 잠시 끕니다.
+   - 아래 권한을 모두 켠 뒤 자동 차단과 Play 프로텍트를 다시 켜세요. 설치된 앱은 지워지지 않습니다.
 2. Latch 앱 실행 → 서버 주소 확인 → 웹에서 발급한 **페어링 코드** 입력 → 연결
 3. 화면의 항목을 모두 **켜기**
    - **접근성 서비스**: 앱 차단·잠금. Android 13+에서 회색으로 막혀 있으면 설정 → 앱 → Latch → ⋮ → **제한된 설정 허용** 후 다시 켭니다.
    - **VPN**: 사이트 차단·접속 기록. 실제 인터넷 트래픽은 거치지 않고 DNS 조회만 거칩니다.
-   - **기기 관리자**: 삭제 방지
+   - 접근성과 VPN은 켜기 전에 수집 정보 안내가 뜹니다. **동의**를 눌러야 설정으로 넘어갑니다.
    - **알림**, **배터리 최적화 제외**
 4. 권장: 설정 → 네트워크 → VPN → Latch → **상시 VPN**과 **VPN 없는 연결 차단** 켜기
 
 ### 제거
-설정 → 보안 → 기기 관리자 앱 → Latch 해제 → 앱 삭제. 앱을 지우면 차단도 모두 풀립니다. 웹에서도 **이 기기 삭제**를 누르세요.
+일반 앱처럼 삭제합니다. 앱을 지우면 차단도 모두 풀립니다. 웹에서도 **이 기기 삭제**를 누르세요.
 
 ### PC와 다른 점
 | 기능 | 안드로이드 동작 |
@@ -101,7 +113,7 @@ cd android
 | 네트워크 연결 | 최근 5분간 **조회한 도메인과 허용/차단 결과**. 어떤 앱이 조회했는지는 알 수 없음 |
 
 ### 안드로이드 한계
-- 자녀가 설정에서 **접근성·VPN을 끄면 해당 기능이 멈춥니다.** 부모용 설정 잠금(예: 디지털 웰빙/Family Link의 설정 제한)과 함께 쓰세요.
+- 자녀가 설정에서 **접근성·VPN을 끄거나 앱을 삭제하면 관리가 멈춥니다.** (Play 정책상 기기 관리자 삭제 방지는 쓰지 않음) 부모용 설정 잠금(예: 디지털 웰빙/Family Link의 설정 제한)과 함께 쓰세요.
 - **비공개 DNS(엄격 모드)**, 다른 VPN 앱, 브라우저 자체 보안 DNS를 쓰면 사이트 차단이 우회될 수 있습니다.
 - 방금 접속한 사이트는 기기의 DNS 캐시 때문에 차단이 몇 분 늦게 적용될 수 있습니다.
 

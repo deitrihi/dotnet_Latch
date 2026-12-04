@@ -52,6 +52,7 @@ builder.Services.AddRazorPages(o =>
     o.Conventions.AllowAnonymousToPage("/Login");
     o.Conventions.AllowAnonymousToPage("/Setup");
     o.Conventions.AllowAnonymousToPage("/Register");
+    o.Conventions.AllowAnonymousToPage("/Privacy");
 });
 builder.Services.AddSignalR();
 

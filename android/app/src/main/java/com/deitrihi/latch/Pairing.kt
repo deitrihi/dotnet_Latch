@@ -1,5 +1,5 @@
 // 웹에서 발급한 일회용 페어링 코드로 서버에 기기를 등록하고 토큰을 받는다
-package dev.deitrihi.latch
+package com.deitrihi.latch
 
 import org.json.JSONObject
 import java.net.HttpURLConnection
