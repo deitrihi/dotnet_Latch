@@ -34,9 +34,11 @@ public class DeviceModel(LatchDb db, DeviceService devices, ConnectionTracker tr
 
     public async Task<IActionResult> OnPostListsAsync(Guid id, string? apps, string? domains)
     {
+        var platform = (await db.Devices.FindAsync(id))?.Platform ?? DevicePlatform.Windows;
+        var normalizeApp = PolicyRules.AppNormalizer(platform);
         var appLines = DeviceService.SplitLines(apps ?? "");
         var domainLines = DeviceService.SplitLines(domains ?? "");
-        var cleanApps = PolicyRules.NormalizeList(appLines, PolicyRules.NormalizeApp);
+        var cleanApps = PolicyRules.NormalizeList(appLines, normalizeApp);
         var cleanDomains = PolicyRules.NormalizeList(domainLines, PolicyRules.NormalizeDomain);
 
         var ok = await devices.UpdatePolicyAsync(id, FilterAccountId, d =>
@@ -46,7 +48,7 @@ public class DeviceModel(LatchDb db, DeviceService devices, ConnectionTracker tr
         });
         if (!ok) return NotFound();
 
-        Dropped = appLines.Where(l => PolicyRules.NormalizeApp(l) is null)
+        Dropped = appLines.Where(l => normalizeApp(l) is null)
             .Concat(domainLines.Where(l => PolicyRules.NormalizeDomain(l) is null))
             .ToArray();
         if (Dropped.Length == 0) return RedirectToPage(new { id });

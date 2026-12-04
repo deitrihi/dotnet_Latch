@@ -33,6 +33,8 @@ public class Device
     /// <summary>이 디바이스를 소유한 계정 ID.</summary>
     public int AccountId { get; set; }
     public string Name { get; set; } = "";
+    /// <summary>DevicePlatform 값 (windows | android).</summary>
+    public string Platform { get; set; } = Latch.Shared.DevicePlatform.Windows;
     /// <summary>디바이스 토큰의 SHA-256. 원문 토큰은 저장하지 않는다.</summary>
     public string TokenHash { get; set; } = "";
     public DateTime CreatedAtUtc { get; set; }

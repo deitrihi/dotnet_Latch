@@ -2,6 +2,15 @@
 
 ## [미커밋]
 
+- src/Latch.Shared/Contracts.cs — PairRequest에 Platform(기본 windows) 추가, DevicePlatform 상수·정규화 추가
+- src/Latch.Shared/PolicyRules.cs — 안드로이드 패키지명 정규화(NormalizeAndroidPackage)와 플랫폼별 AppNormalizer 추가
+- src/Latch.Server/Data/LatchDb.cs, Program.cs — Devices.Platform 컬럼 추가 (기존 행은 DEFAULT 'windows')
+- src/Latch.Server/Services/DeviceService.cs — 페어링 시 Platform 저장, 안드로이드 기본 이름 "자녀 폰"
+- src/Latch.Server/Pages/Device.cshtml(.cs) — 플랫폼별 앱 항목 검증과 안내 문구, 안드로이드는 DNS 기록 표로 표시
+- src/Latch.Server/Pages/Index.cshtml — 기기 종류 표시, 안드로이드 추가 안내
+- tests/Latch.Tests — 패키지명·플랫폼 정규화, 안드로이드 페어링·목록 저장 테스트 추가
+- plan.md, checklist.md, context-notes.md — Android 에이전트 계획 추가
+
 ## 2026-11-29 | a258869
 
 - src/Latch.Server/Program.cs — 계정 ID·level 클레임 없는 이전 로그인 쿠키를 거부해 재로그인 유도 (Index/Device 500 에러 수정)

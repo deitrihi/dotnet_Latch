@@ -95,13 +95,13 @@ public sealed class ServerTests : IDisposable
         try { Directory.Delete(_dataDir, true); } catch (IOException) { }
     }
 
-    private async Task<PairResponse> PairAsync(int accountId)
+    private async Task<PairResponse> PairAsync(int accountId, string? platform = null)
     {
         string code;
         using (var scope = _factory.Services.CreateScope())
             code = (await scope.ServiceProvider.GetRequiredService<DeviceService>().CreatePairingCodeAsync(accountId)).Code;
 
-        var res = await _factory.CreateClient().PostAsJsonAsync(AgentHub.PairPath, new PairRequest(code, "KID-PC"));
+        var res = await _factory.CreateClient().PostAsJsonAsync(AgentHub.PairPath, new PairRequest(code, "KID-PC", platform));
         res.EnsureSuccessStatusCode();
         return (await res.Content.ReadFromJsonAsync<PairResponse>())!;
     }
@@ -121,6 +121,40 @@ public sealed class ServerTests : IDisposable
     {
         var res = await _factory.CreateClient().PostAsJsonAsync(AgentHub.PairPath, new PairRequest("NOPE1234", "x"));
         Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+    }
+
+    [Fact]
+    public async Task AndroidDevice_AcceptsPackageNamesAndDropsExe()
+    {
+        var accountId = await SeedAccountAsync("parent");
+        var pair = await PairAsync(accountId, DevicePlatform.Android);
+        var client = await LoginOnlyAsync("parent");
+
+        var html = await client.GetStringAsync($"/Device/{pair.DeviceId}");
+        Assert.Contains("com.discord", html); // 안드로이드용 예시 문구
+        var res = await client.PostAsync($"/Device/{pair.DeviceId}?handler=Lists", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = ExtractAntiforgery(html),
+            ["apps"] = "com.discord\nDiscord.exe",
+            ["domains"] = "youtube.com",
+        }));
+        res.EnsureSuccessStatusCode();
+        Assert.Contains("무시된 항목: Discord.exe", await res.Content.ReadAsStringAsync());
+
+        using var scope = _factory.Services.CreateScope();
+        var device = await scope.ServiceProvider.GetRequiredService<LatchDb>().Devices.FindAsync(pair.DeviceId);
+        Assert.Equal(DevicePlatform.Android, device!.Platform);
+        Assert.Equal("com.discord", device.BlockedApps);
+    }
+
+    [Fact]
+    public async Task Pair_WithoutPlatform_DefaultsToWindows()
+    {
+        var accountId = await SeedAccountAsync("owner");
+        var pair = await PairAsync(accountId);
+        using var scope = _factory.Services.CreateScope();
+        var device = await scope.ServiceProvider.GetRequiredService<LatchDb>().Devices.FindAsync(pair.DeviceId);
+        Assert.Equal(DevicePlatform.Windows, device!.Platform);
     }
 
     [Fact]

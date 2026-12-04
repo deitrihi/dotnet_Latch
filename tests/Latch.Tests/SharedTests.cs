@@ -24,6 +24,26 @@ public class SharedTests
     public void NormalizeApp(string input, string? expected) =>
         Assert.Equal(expected, PolicyRules.NormalizeApp(input));
 
+    [Theory]
+    [InlineData("com.discord", "com.discord")]
+    [InlineData("  com.roblox.client ", "com.roblox.client")]
+    [InlineData("com.Example_1.app2", "com.Example_1.app2")]
+    [InlineData("discord", null)]
+    [InlineData("Discord.exe", null)]
+    [InlineData("Discord.exe.", null)]
+    [InlineData("com.1bad", null)]
+    [InlineData("https://play.google.com", null)]
+    public void NormalizeAndroidPackage(string input, string? expected) =>
+        Assert.Equal(expected, PolicyRules.NormalizeAndroidPackage(input));
+
+    [Theory]
+    [InlineData("android", "android")]
+    [InlineData(" Android ", "android")]
+    [InlineData(null, "windows")]
+    [InlineData("ios", "windows")]
+    public void DevicePlatform_Normalize(string? input, string expected) =>
+        Assert.Equal(expected, DevicePlatform.Normalize(input));
+
     [Fact]
     public void NormalizeList_DropsInvalidAndDuplicates()
     {

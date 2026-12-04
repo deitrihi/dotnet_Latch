@@ -95,3 +95,12 @@
 - 수정: 쿠키 `OnValidatePrincipal`에서 NameIdentifier 또는 `level` 클레임이 없으면 `RejectPrincipal` + SignOut → 로그인 화면으로 이동. 페이지별 방어 코드 대신 한 곳에서 처리.
 - `level` 없는 쿠키(레벨 도입 전 발급)도 거부 — 그대로 두면 admin이 일반 사용자(1)로 보이기 때문.
 - **앞으로 로그인 클레임을 추가하면 이 검증에도 반영할 것.**
+
+## 2026-12-04 — Android 에이전트 착수
+- 사용자 선택: **Kotlin 네이티브 / 일반 앱 + 권한 / 4개 기능 전부**.
+- SignalR은 Microsoft Java 클라이언트(`com.microsoft.signalr`) 사용 — 서버 허브·토큰 인증을 그대로 재사용.
+- 디바이스에 `Platform` 구분 추가. 이유: 앱 차단 정규화가 `.exe`만 허용해서 패키지명이 버려짐. 화면 문구도 달라야 함.
+- 앱 차단은 PC(인터넷만 차단)와 달리 **실행 차단**. 안드로이드에선 앱별 네트워크 차단에 전체 VPN 터널이 필요해 더 무겁고, 부모 입장에서도 실행 차단이 기대 동작에 가까움.
+- 사이트 차단은 VPN에 가짜 DNS 서버 IP 하나만 라우팅 → DNS 패킷만 앱으로 들어옴. 일반 트래픽은 VPN을 타지 않아 배터리·속도 영향 최소.
+- 네트워크 감시는 DNS 조회 기록으로 대체 — 안드로이드 10부터 `/proc/net/tcp` 접근 불가, 전체 트래픽 VPN(tun2socks) 없이는 앱별 연결을 알 수 없음. 기존 `ConnectionInfo` 계약에 담아 서버 변경 없이 표시 (ProcessName="DNS", RemoteAddress=도메인, State=허용/차단).
+- 잠금은 SYSTEM_ALERT_WINDOW 대신 **접근성 오버레이** — 권한 하나 줄고, 상태바 위까지 덮음.

@@ -119,6 +119,7 @@ static void ApplySchemaUpdates(string dbPath)
         "ALTER TABLE Admins ADD COLUMN Level INTEGER DEFAULT 0",
         "ALTER TABLE Devices ADD COLUMN AccountId INTEGER DEFAULT 1",
         "ALTER TABLE PairingCodes ADD COLUMN AccountId INTEGER DEFAULT 1",
+        "ALTER TABLE Devices ADD COLUMN Platform TEXT DEFAULT 'windows'",
     })
     {
         try

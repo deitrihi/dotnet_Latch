@@ -50,11 +50,14 @@ public class DeviceService(LatchDb db, IHubContext<DeviceHub> hub, TimeProvider 
 
         var token = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
         var name = (req.MachineName ?? "").Trim();
+        var platform = DevicePlatform.Normalize(req.Platform);
         var device = new Device
         {
             Id = Guid.NewGuid(),
             AccountId = accountId,
-            Name = name.Length == 0 ? "자녀 PC" : name[..Math.Min(name.Length, 64)],
+            Platform = platform,
+            Name = name.Length > 0 ? name[..Math.Min(name.Length, 64)]
+                : platform == DevicePlatform.Android ? "자녀 폰" : "자녀 PC",
             TokenHash = HashToken(token),
             CreatedAtUtc = now,
         };

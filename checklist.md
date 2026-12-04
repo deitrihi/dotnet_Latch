@@ -47,3 +47,15 @@
 - [x] Docker 빌드에서 win-x64 패키지 zip 생성 (EnableWindowsTargeting, NAS에서 교차 빌드 확인)
 - [x] /download/agent (로그인 필요) + 메인 화면 안내
 - [x] NAS 배포 후 실제 다운로드·설치 확인
+
+## 7. Android 에이전트 (2026-12-04)
+- [ ] 서버: Platform 필드(페어링·DB), 플랫폼별 앱 정규화, 상세 화면 문구 + 테스트
+- [ ] android/ Gradle 프로젝트 골격 (AGP 9.2.1, Gradle 9.4.1), 빌드 확인
+- [ ] 페어링 화면 + 토큰·정책 저장
+- [ ] AgentService: SignalR 연결·재연결·정책 수신·보고
+- [ ] 접근성 서비스: 앱 차단 + 잠금 오버레이
+- [ ] DnsVpnService: DNS 필터 + 조회 기록
+- [ ] 기기 관리자 + 부팅 시 자동 시작
+- [ ] 단위 테스트 (DNS 파싱·도메인 매칭) + assembleDebug
+- [ ] README 안드로이드 설치 안내
+- [ ] 실기기/에뮬레이터 연결 확인 (사용자)
