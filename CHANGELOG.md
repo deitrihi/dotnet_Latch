@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## [미커밋]
+## 2026-12-04 | 3d2b701
 
 - android/AndroidManifest.xml — Play 감시 앱 정책용 isMonitoringTool=child_monitoring 표시 추가, REQUEST_IGNORE_BATTERY_OPTIMIZATIONS 권한 제거
 - android/MainActivity.kt — 배터리 최적화 제외를 직접 요청 대신 설정 목록 화면으로 안내 (Play 정책)
