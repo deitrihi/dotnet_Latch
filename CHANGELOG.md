@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [미커밋]
+
+- src/Latch.Server/Pages/Privacy.cshtml — 개인정보처리방침 공개 페이지 신규 (/Privacy, Play 등록용)
+- src/Latch.Server/Program.cs — /Privacy 로그인 없이 허용
+- tests/Latch.Tests/ServerTests.cs — /Privacy 비로그인 접근 테스트
+
 ## 2026-12-04 | aeda96f
 
 - android/ — 패키지명 dev.deitrihi.latch → com.deitrihi.latch (applicationId·namespace·소스 경로)
