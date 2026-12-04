@@ -15,13 +15,13 @@ base {
 }
 
 android {
-    namespace = "dev.deitrihi.latch"
+    namespace = "com.deitrihi.latch"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "dev.deitrihi.latch"
+        applicationId = "com.deitrihi.latch"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

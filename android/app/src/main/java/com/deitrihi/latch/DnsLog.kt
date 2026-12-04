@@ -1,5 +1,5 @@
 // 도메인 차단 판정과 최근 DNS 조회 기록(서버 보고용)
-package dev.deitrihi.latch
+package com.deitrihi.latch
 
 import java.time.OffsetDateTime
 import java.time.temporal.ChronoUnit

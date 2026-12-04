@@ -1,5 +1,5 @@
 // 서버와 SignalR 연결을 유지하며 정책 수신·DNS 기록 보고를 하는 포그라운드 서비스
-package dev.deitrihi.latch
+package com.deitrihi.latch
 
 import android.app.Notification
 import android.app.NotificationChannel

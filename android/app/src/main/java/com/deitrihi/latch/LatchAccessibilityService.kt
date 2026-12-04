@@ -1,5 +1,5 @@
 // 전면 앱 전환을 감지해 차단 앱은 홈으로 보내고, 잠금 시 전체화면 오버레이로 화면을 가리는 접근성 서비스
-package dev.deitrihi.latch
+package com.deitrihi.latch
 
 import android.accessibilityservice.AccessibilityService
 import android.graphics.Color

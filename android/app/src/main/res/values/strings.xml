@@ -3,5 +3,6 @@
 <resources>
     <string name="app_name">Latch</string>
     <string name="accessibility_desc">부모님이 지정한 앱 실행을 막고, 원격 잠금 시 화면을 가립니다. 화면 내용은 읽지 않으며, 지금 열린 앱 이름만 확인합니다.</string>
-    <string name="admin_desc">Latch가 부모님 확인 없이 삭제되지 않도록 합니다.</string>
+    <string name="accessibility_disclosure">Latch는 부모님이 정한 규칙을 지키기 위해 접근성 서비스를 사용합니다.\n\n• 사용하는 정보: 지금 화면에 열린 앱의 이름(패키지명)\n• 용도: 부모님이 차단한 앱이 열리면 홈 화면으로 보내고, 원격 잠금 중에는 화면 전체를 가립니다.\n• 화면의 글자, 입력 내용, 알림은 읽지 않습니다.\n• 확인한 앱 이름은 기기 안에서만 쓰며 서버로 보내지 않습니다.\n\n동의하면 접근성 설정 화면으로 이동합니다. 목록에서 Latch를 켜 주세요.</string>
+    <string name="vpn_disclosure">Latch는 사이트 차단을 위해 Android VPN 기능을 사용합니다.\n\n• 사용하는 정보: 이 기기에서 조회하는 사이트 주소(DNS 조회)\n• 용도: 부모님이 차단한 사이트의 접속을 막습니다.\n• 서버로 보내는 정보: 최근 5분간 조회한 사이트 주소와 허용·차단 결과를 15초마다 부모님의 Latch 서버(%1$s)로 보냅니다.\n• 웹 페이지 내용이나 그 밖의 인터넷 데이터는 읽지 않으며, 외부 VPN 서버를 거치지 않습니다.\n\n동의하면 Android의 VPN 연결 확인 창이 나타납니다.</string>
 </resources>

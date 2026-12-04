@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## [미커밋]
+
+- android/ — 패키지명 dev.deitrihi.latch → com.deitrihi.latch (applicationId·namespace·소스 경로)
+- android/ — 기기 관리자 삭제 방지 제거 (AdminReceiver·device_admin.xml·권한 항목, Play 악성코드 정책)
+- android/MainActivity.kt, strings.xml — 접근성·VPN 켜기 전 데이터 고지·동의 대화상자, 배터리 안내 줄 분리
+- src/Latch.Server/Pages/Device.cshtml — 안드로이드 삭제 안내에서 기기 관리자 해제 단계 제거
+- README.md — 기기 관리자 항목 제거, 동의 안내·삭제 방법·한계 갱신
+- plan.md, checklist.md, context-notes.md — Play 내부 테스트 준비 결정 기록
+
 ## 2026-12-04 | 3d2b701
 
 - android/AndroidManifest.xml — Play 감시 앱 정책용 isMonitoringTool=child_monitoring 표시 추가, REQUEST_IGNORE_BATTERY_OPTIMIZATIONS 권한 제거

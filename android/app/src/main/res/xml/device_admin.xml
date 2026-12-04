@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- 기기 관리자: 정책은 쓰지 않고 삭제 방지 목적으로만 등록 -->
-<device-admin>
-    <uses-policies />
-</device-admin>

@@ -55,10 +55,13 @@
 - [x] AgentService: SignalR 연결·재연결·정책 수신·보고
 - [x] 접근성 서비스: 앱 차단 + 잠금 오버레이
 - [x] DnsVpnService: DNS 필터 + 조회 기록
-- [x] 기기 관리자 + 부팅 시 자동 시작
+- [x] 부팅 시 자동 시작 (기기 관리자는 Play 정책 때문에 제거)
 - [x] 단위 테스트 (DNS 파싱·도메인 매칭) + assembleDebug
 - [x] README 안드로이드 설치 안내
 - [x] 에뮬레이터(Pixel 8, Android 15) + 로컬 서버 통합 확인: 페어링·연결·사이트/앱 차단·잠금/해제·DNS 기록
 - [ ] 실제 자녀 기기 설치 확인 (Android 13+ 제한된 설정, 제조사별 배터리 정책)
 - [x] NAS 재배포 (Platform 컬럼 추가)
-- [ ] (후속) 권한 꺼짐 상태 서버 보고, 릴리스 서명 APK, 웹에서 APK 다운로드
+- [x] 릴리스 서명 (Rummitimer 키, local.properties)
+- [x] Play 정책 대응: 패키지명 com.deitrihi.latch, isMonitoringTool, 배터리 직접 요청 제거, 기기 관리자 제거, 접근성·VPN 고지·동의 화면
+- [ ] Play Console 내부 테스트: 선언서(접근성·VPN·FGS)·데이터 보안·개인정보처리방침 URL
+- [ ] (후속) 권한 꺼짐·앱 삭제 상태 서버 보고, 웹에서 APK 다운로드

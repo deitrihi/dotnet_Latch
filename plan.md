@@ -84,12 +84,11 @@ Latch.Server (변경 최소)
   └ Device.Platform = "windows" | "android"  ← 페어링 요청에 포함
         ▲ SignalR(JSON, WebSocket) + Bearer 토큰 — PC 에이전트와 동일 프로토콜
         │
-자녀 폰: Latch Android 앱 (dev.deitrihi.latch)
+자녀 폰: Latch Android 앱 (com.deitrihi.latch)
   ├ AgentService (포그라운드 서비스) — 서버 연결·재연결, 정책 저장, 15초마다 감시 보고
   ├ LatchAccessibilityService — 전면 앱 감지 → 차단 앱이면 홈으로, 잠금 시 전체화면 오버레이
   ├ DnsVpnService (VpnService) — DNS만 가로채 차단 도메인은 0.0.0.0 응답, 조회 기록 수집
-  ├ AdminReceiver (기기 관리자) — 앱 삭제 전에 관리자 해제를 거치게 함
-  └ MainActivity — 페어링, 권한 상태 안내
+  └ MainActivity — 페어링, 권한 상태 안내, 접근성·VPN 켜기 전 데이터 고지·동의
 ```
 
 ## 기능별 구현

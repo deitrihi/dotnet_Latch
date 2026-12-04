@@ -1,5 +1,5 @@
 // VPN으로 들어온 IPv4/UDP DNS 질의를 해석하고, 응답을 다시 IPv4/UDP 패킷으로 감싸는 유틸
-package dev.deitrihi.latch
+package com.deitrihi.latch
 
 object DnsPacket {
     /** packet: IP 패킷 전체. dns: UDP 페이로드. questionEnd: dns 안에서 첫 질문이 끝나는 위치. */

@@ -1,9 +1,9 @@
 // 페어링 입력 화면과, 페어링 후 서버 연결·권한 상태를 보여주고 설정으로 안내하는 화면
-package dev.deitrihi.latch
+package com.deitrihi.latch
 
 import android.Manifest
 import android.app.Activity
-import android.app.admin.DevicePolicyManager
+import android.app.AlertDialog
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -20,6 +20,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 
 class MainActivity : Activity() {
     private lateinit var content: LinearLayout
@@ -89,19 +90,18 @@ class MainActivity : Activity() {
         text("아래 항목을 모두 켜야 관리가 동작합니다.", 18f).setPadding(0, 48, 0, 16)
 
         permission("접근성 서비스", "앱 차단·화면 잠금", isAccessibilityEnabled()) {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            disclose("접근성 서비스 사용 안내", getString(R.string.accessibility_disclosure), "앱 차단과 화면 잠금") {
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !isAccessibilityEnabled()) {
             text("목록에서 Latch가 회색이면: 설정 → 앱 → Latch → 오른쪽 위 ⋮ → '제한된 설정 허용' 후 다시 시도", 13f)
         }
         permission("VPN", "사이트 차단·접속 기록", DnsVpnService.running) {
-            val consent = VpnService.prepare(this)
-            if (consent != null) startActivityForResult(consent, REQUEST_VPN) else AgentService.startVpnIfAllowed(this)
-        }
-        permission("기기 관리자", "앱 삭제 방지", isAdminActive()) {
-            startActivity(Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
-                .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, ComponentName(this, AdminReceiver::class.java))
-                .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, getString(R.string.admin_desc)))
+            disclose("VPN 사용 안내", getString(R.string.vpn_disclosure, config.serverUrl), "사이트 차단과 접속 기록") {
+                val consent = VpnService.prepare(this)
+                if (consent != null) startActivityForResult(consent, REQUEST_VPN) else AgentService.startVpnIfAllowed(this)
+            }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val granted = checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
@@ -111,9 +111,11 @@ class MainActivity : Activity() {
         }
         val pm = getSystemService(PowerManager::class.java)
         // Play 정책상 직접 요청 권한은 쓰지 않고, 사용자가 목록에서 Latch를 골라 제외하게 함
-        permission("배터리 최적화 제외", "서버 연결 유지 · 목록에서 Latch → 최적화 안 함", pm.isIgnoringBatteryOptimizations(packageName)) {
+        val batteryOk = pm.isIgnoringBatteryOptimizations(packageName)
+        permission("배터리 최적화 제외", "서버 연결 유지", batteryOk) {
             startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
         }
+        if (!batteryOk) text("목록에서 Latch를 찾아 '최적화 안 함' 또는 '제한 없음'으로 바꾸세요.", 13f)
         text("권장: 설정 → 네트워크 → VPN → Latch → '상시 VPN'과 'VPN 없는 연결 차단'을 켜면 VPN을 끌 수 없습니다.", 13f)
             .setPadding(0, 32, 0, 0)
     }
@@ -135,8 +137,18 @@ class MainActivity : Activity() {
         return enabled.split(':').any { ComponentName.unflattenFromString(it) == me }
     }
 
-    private fun isAdminActive() =
-        getSystemService(DevicePolicyManager::class.java).isAdminActive(ComponentName(this, AdminReceiver::class.java))
+    // Play 정책: 접근성·VPN을 켜기 전에 수집 데이터와 용도를 알리고 명시적 동의를 받음
+    private fun disclose(title: String, message: String, feature: String, onAgree: () -> Unit) {
+        AlertDialog.Builder(this)
+            .setTitle(title)
+            .setMessage(message)
+            .setPositiveButton("동의") { _, _ -> onAgree() }
+            .setNegativeButton("동의 안 함") { _, _ ->
+                Toast.makeText(this, "동의하지 않으면 $feature 기능을 쓸 수 없습니다.", Toast.LENGTH_LONG).show()
+            }
+            .setCancelable(false)
+            .show()
+    }
 
     private fun text(s: String, size: Float = 16f) = TextView(this).apply {
         text = s
