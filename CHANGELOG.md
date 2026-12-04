@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## [미커밋]
+## 2026-12-04 | 5e04f96
 
 - android/ — Kotlin 안드로이드 에이전트 앱 신규 (페어링, SignalR 연결, 접근성 앱 차단·잠금 오버레이, DNS VPN 사이트 차단·조회 기록, 기기 관리자, 부팅 자동 시작, 단위 테스트)
 - src/Latch.Server/Pages/Device.cshtml — 안드로이드 기기 삭제 안내를 실제 제거 절차로 수정
