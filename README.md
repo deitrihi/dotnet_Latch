@@ -75,12 +75,24 @@ powershell -ExecutionPolicy Bypass -File .\install-agent.ps1 -ServerUrl https://
 ### 빌드 (개발 PC에서)
 ```sh
 cd android
-./gradlew assembleDebug   # JAVA_HOME = Android Studio의 jbr
+./gradlew assembleRelease   # JAVA_HOME = Android Studio의 jbr
 ```
-`android/app/build/outputs/apk/debug/latch-agent-debug.apk`가 만들어집니다. Play 스토어 배포가 아니라 APK 직접 설치입니다.
+`android/app/build/outputs/apk/release/latch-agent-release.apk`가 만들어집니다. Play 스토어 배포가 아니라 APK 직접 설치입니다.
+
+릴리스 서명 키는 `android/local.properties`(Git 제외)에서 읽습니다. 업데이트 APK는 **같은 키로 서명해야** 덮어 설치됩니다.
+```properties
+KEYSTORE_FILE=C\:\\Users\\<사용자>\\.android\\<키 파일>
+KEYSTORE_PASSWORD=...
+KEY_ALIAS=...
+KEY_PASSWORD=...
+```
+키가 없으면 서명되지 않은 APK가 나오므로 그때는 `assembleDebug`를 쓰세요.
 
 ### 설치 (자녀 기기)
 1. APK를 기기로 옮겨 설치 (출처를 알 수 없는 앱 설치 허용 필요)
+   - **갤럭시**: 설정 → 보안 및 개인정보 보호 → **자동 차단**이 켜져 있으면 설치가 막힙니다. 잠시 끄고 설치하세요.
+   - **Play 프로텍트** 경고가 뜨면 세부정보 → **그래도 설치**. 버튼이 없으면 Play 스토어 → 프로필 → Play 프로텍트 → 설정에서 앱 검사를 잠시 끕니다.
+   - 아래 권한을 모두 켠 뒤 자동 차단과 Play 프로텍트를 다시 켜세요. 설치된 앱은 지워지지 않습니다.
 2. Latch 앱 실행 → 서버 주소 확인 → 웹에서 발급한 **페어링 코드** 입력 → 연결
 3. 화면의 항목을 모두 **켜기**
    - **접근성 서비스**: 앱 차단·잠금. Android 13+에서 회색으로 막혀 있으면 설정 → 앱 → Latch → ⋮ → **제한된 설정 허용** 후 다시 켭니다.

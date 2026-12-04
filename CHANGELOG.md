@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## [미커밋]
+
+- android/app/build.gradle.kts — local.properties의 키로 릴리스 APK 서명 (키 없으면 서명 생략)
+- README.md — 릴리스 빌드·서명 키 설정, 갤럭시 자동 차단·Play 프로텍트 설치 안내 추가
+
 ## 2026-12-04 | 5e04f96
 
 - android/ — Kotlin 안드로이드 에이전트 앱 신규 (페어링, SignalR 연결, 접근성 앱 차단·잠금 오버레이, DNS VPN 사이트 차단·조회 기록, 기기 관리자, 부팅 자동 시작, 단위 테스트)
