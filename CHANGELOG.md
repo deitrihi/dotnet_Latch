@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## [미커밋]
+## 2026-12-04 | 8b10e75
 
 - src/Latch.Server/Pages/Privacy.cshtml — 개인정보처리방침 공개 페이지 신규 (/Privacy, Play 등록용)
 - src/Latch.Server/Program.cs — /Privacy 로그인 없이 허용
