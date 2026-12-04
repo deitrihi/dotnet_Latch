@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## [미커밋]
+## 2026-12-04 | aeda96f
 
 - android/ — 패키지명 dev.deitrihi.latch → com.deitrihi.latch (applicationId·namespace·소스 경로)
 - android/ — 기기 관리자 삭제 방지 제거 (AdminReceiver·device_admin.xml·권한 항목, Play 악성코드 정책)
