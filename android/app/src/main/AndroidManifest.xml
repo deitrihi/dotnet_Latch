@@ -8,7 +8,6 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <!-- usesCleartextTraffic: LAN 테스트용 http://NAS-IP:8085 접속 허용. 운영은 https 주소 사용 -->
     <application
@@ -19,6 +18,11 @@
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="true">
+
+        <!-- Google Play 감시 앱 정책: 자녀 보호용임을 모든 버전에 표시 -->
+        <meta-data
+            android:name="isMonitoringTool"
+            android:value="child_monitoring" />
 
         <activity
             android:name=".MainActivity"

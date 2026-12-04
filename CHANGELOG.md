@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## [미커밋]
+
+- android/AndroidManifest.xml — Play 감시 앱 정책용 isMonitoringTool=child_monitoring 표시 추가, REQUEST_IGNORE_BATTERY_OPTIMIZATIONS 권한 제거
+- android/MainActivity.kt — 배터리 최적화 제외를 직접 요청 대신 설정 목록 화면으로 안내 (Play 정책)
+
 ## 2026-12-04 | 82e2c2b
 
 - android/app/build.gradle.kts — local.properties의 키로 릴리스 APK 서명 (키 없으면 서명 생략)

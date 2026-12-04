@@ -8,7 +8,6 @@ import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
-import android.net.Uri
 import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
@@ -111,8 +110,9 @@ class MainActivity : Activity() {
             }
         }
         val pm = getSystemService(PowerManager::class.java)
-        permission("배터리 최적화 제외", "서버 연결 유지", pm.isIgnoringBatteryOptimizations(packageName)) {
-            startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
+        // Play 정책상 직접 요청 권한은 쓰지 않고, 사용자가 목록에서 Latch를 골라 제외하게 함
+        permission("배터리 최적화 제외", "서버 연결 유지 · 목록에서 Latch → 최적화 안 함", pm.isIgnoringBatteryOptimizations(packageName)) {
+            startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
         }
         text("권장: 설정 → 네트워크 → VPN → Latch → '상시 VPN'과 'VPN 없는 연결 차단'을 켜면 VPN을 끌 수 없습니다.", 13f)
             .setPadding(0, 32, 0, 0)
