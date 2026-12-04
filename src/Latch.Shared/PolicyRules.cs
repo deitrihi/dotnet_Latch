@@ -32,6 +32,26 @@ public static class PolicyRules
         return s.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? s : null;
     }
 
+    /// <summary>
+    /// 안드로이드 패키지명(예: "com.discord"). 대소문자는 유지. 형식이 아니면 null.
+    /// "Discord.exe"도 문법상 패키지명이지만 PC 항목을 잘못 넣은 경우라 거부한다.
+    /// </summary>
+    public static string? NormalizeAndroidPackage(string? input)
+    {
+        if (string.IsNullOrWhiteSpace(input)) return null;
+        var s = input.Trim();
+        if (s.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) return null;
+        var parts = s.Split('.');
+        return parts.Length >= 2 && parts.All(IsJavaIdentifier) ? s : null;
+
+        static bool IsJavaIdentifier(string p) =>
+            p.Length > 0 && char.IsAsciiLetter(p[0]) && p.All(c => char.IsAsciiLetterOrDigit(c) || c == '_');
+    }
+
+    /// <summary>디바이스 종류에 맞는 앱 항목 정규화 함수.</summary>
+    public static Func<string?, string?> AppNormalizer(string platform) =>
+        platform == DevicePlatform.Android ? NormalizeAndroidPackage : NormalizeApp;
+
     /// <summary>여러 줄 입력을 정규화·중복 제거한다.</summary>
     public static string[] NormalizeList(IEnumerable<string> lines, Func<string?, string?> normalize) =>
         lines.Select(normalize)

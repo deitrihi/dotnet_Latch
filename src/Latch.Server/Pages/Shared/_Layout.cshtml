@@ -12,6 +12,7 @@
         <a class="brand" href="/">Latch</a>
         @if (User.Identity?.IsAuthenticated == true)
         {
+            <span class="username muted">@User.Identity.Name</span>
             <form method="post" asp-page="/Logout"><button class="link">로그아웃</button></form>
         }
     </header>

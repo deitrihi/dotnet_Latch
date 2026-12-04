@@ -32,7 +32,7 @@ SSH_OPTS=(-p "$DEPLOY_PORT" -o BatchMode=yes)
 SSH=(ssh "${SSH_OPTS[@]}" "$REMOTE")
 
 # 서버에 안 보낼 것: 빌드 산출물, 로컬 데이터, 에이전트 게시본, 테스트, 배포 자격증명
-EXCLUDES=(.git .vs .claude deploy.config claude_logs publish tests bin obj data)
+EXCLUDES=(.git .vs .claude deploy.config claude_logs publish tests bin obj data android)
 
 echo "==> 1/4 로컬 빌드 검증"
 # 전송 전에 빌드가 깨졌는지 먼저 확인. docker가 안 돌고 있으면 건너뛴다 (실제 빌드는 NAS에서).

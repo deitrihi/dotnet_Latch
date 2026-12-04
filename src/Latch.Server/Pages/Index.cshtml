@@ -12,6 +12,7 @@
         <div class="row spread">
             <div>
                 <a href="/Device/@d.Id"><strong>@d.Name</strong></a>
+                <span class="muted">@(d.Platform == Latch.Shared.DevicePlatform.Android ? "Android" : "PC")</span>
                 @if (Model.Tracker.IsOnline(d.Id)) { <span class="badge on">온라인</span> }
                 else { <span class="badge off">오프라인</span> }
                 @if (d.Locked) { <span class="badge locked">잠김</span> }
@@ -53,6 +54,7 @@
         <li><code>Latch\install-agent.bat</code> 더블클릭 → 보안 경고가 뜨면 <strong>실행</strong>, 관리자 권한 요청은 <strong>예</strong></li>
         <li>서버 주소는 Enter, 아래에서 발급한 <strong>페어링 코드</strong> 입력</li>
     </ol>
+    <p class="muted">안드로이드 기기는 Latch 앱을 설치한 뒤 앱에서 서버 주소와 페어링 코드를 입력하세요.</p>
     @if (Model.NewCode is not null)
     {
         <p class="code">@Model.NewCode.Code</p>

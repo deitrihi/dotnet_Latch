@@ -1,0 +1,19 @@
+@* 계정 등록 페이지 *@
+@page
+@model RegisterModel
+@{ ViewData["Title"] = "가입"; }
+
+<h1>가입</h1>
+<div class="card">
+    <form method="post">
+        <label for="un">아이디 (2~32자)</label>
+        <input id="un" type="text" asp-for="Username" autocomplete="username" autofocus />
+        <label for="pw">비밀번호 (8자 이상)</label>
+        <input id="pw" type="password" asp-for="Password" autocomplete="new-password" />
+        <label for="pw2">비밀번호 확인</label>
+        <input id="pw2" type="password" asp-for="Confirm" autocomplete="new-password" />
+        @if (Model.Error is not null) { <p class="error">@Model.Error</p> }
+        <p><button>가입</button></p>
+    </form>
+    <p class="muted">이미 계정이 있으신가요? <a href="/Login">로그인</a></p>
+</div>

@@ -1,6 +1,59 @@
 # CHANGELOG
 
-## [미커밋]
+## 2026-12-04 | 5e04f96
+
+- android/ — Kotlin 안드로이드 에이전트 앱 신규 (페어링, SignalR 연결, 접근성 앱 차단·잠금 오버레이, DNS VPN 사이트 차단·조회 기록, 기기 관리자, 부팅 자동 시작, 단위 테스트)
+- src/Latch.Server/Pages/Device.cshtml — 안드로이드 기기 삭제 안내를 실제 제거 절차로 수정
+- README.md — 안드로이드 설치·제거·PC와 다른 점·한계 안내 추가
+- .dockerignore, deploy.sh — android/ 폴더를 Docker 컨텍스트와 NAS 전송에서 제외
+- .gitattributes — gradlew LF 고정
+- checklist.md, context-notes.md — Android 진행 상황·결정 기록
+
+## 2026-12-04 | 7947ea4
+
+- src/Latch.Shared/Contracts.cs — PairRequest에 Platform(기본 windows) 추가, DevicePlatform 상수·정규화 추가
+- src/Latch.Shared/PolicyRules.cs — 안드로이드 패키지명 정규화(NormalizeAndroidPackage)와 플랫폼별 AppNormalizer 추가
+- src/Latch.Server/Data/LatchDb.cs, Program.cs — Devices.Platform 컬럼 추가 (기존 행은 DEFAULT 'windows')
+- src/Latch.Server/Services/DeviceService.cs — 페어링 시 Platform 저장, 안드로이드 기본 이름 "자녀 폰"
+- src/Latch.Server/Pages/Device.cshtml(.cs) — 플랫폼별 앱 항목 검증과 안내 문구, 안드로이드는 DNS 기록 표로 표시
+- src/Latch.Server/Pages/Index.cshtml — 기기 종류 표시, 안드로이드 추가 안내
+- tests/Latch.Tests — 패키지명·플랫폼 정규화, 안드로이드 페어링·목록 저장 테스트 추가
+- plan.md, checklist.md, context-notes.md — Android 에이전트 계획 추가
+
+## 2026-11-29 | a258869
+
+- src/Latch.Server/Program.cs — 계정 ID·level 클레임 없는 이전 로그인 쿠키를 거부해 재로그인 유도 (Index/Device 500 에러 수정)
+- tests/Latch.Tests/ServerTests.cs — OldCookieWithoutAccountClaims_RedirectsToLogin 테스트 추가
+
+## 2026-11-28 | dd4613d
+
+- src/Latch.Server/Data/LatchDb.cs — AdminAccount에 Level 필드 추가 (0=admin 권한체크 없음, 1=일반 사용자 기본값)
+- src/Latch.Server/Program.cs — ApplySchemaUpdates에 Level 컬럼 추가 (기존 admin 계정은 DEFAULT 0)
+- src/Latch.Server/Pages/Login.cshtml.cs — 로그인 클레임에 level 추가
+- src/Latch.Server/Services/DeviceService.cs — GetDevicesAsync·UpdatePolicyAsync accountId를 int?로 변경 (null이면 소유자 체크 없음)
+- src/Latch.Server/Pages/Index.cshtml.cs — Level 0 계정은 모든 디바이스 조회
+- src/Latch.Server/Pages/Device.cshtml.cs — Level 0 계정은 소유자 체크 우회
+- tests/Latch.Tests/ServerTests.cs — SeedAccountAsync level 파라미터 추가, Admin_Level0_CanAccessOtherAccountDevice 테스트 추가
+
+## 2026-11-28 | 4a7ab84
+
+- src/Latch.Server/Program.cs — ApplySchemaUpdates에서 NOT NULL 제거 (SQLite ALTER TABLE 호환성 버그 수정)
+
+## 2026-11-28 | 5e357ec
+
+- checklist.md — 실기 테스트·다운로드 설치 확인 완료 표시
+- src/Latch.Server/Data/LatchDb.cs — AdminAccount에 Username 추가, Device·PairingCode에 AccountId FK 추가
+- src/Latch.Server/Services/DeviceService.cs — CreatePairingCodeAsync·UpdatePolicyAsync에 accountId 파라미터 추가, GetDevicesAsync 신규
+- src/Latch.Server/Program.cs — ApplySchemaUpdates(기존 DB 컬럼 추가), /Register 익명 허용
+- src/Latch.Server/Pages/Login.cshtml(.cs) — 아이디 필드 추가, 클레임에 계정 ID 포함
+- src/Latch.Server/Pages/Register.cshtml(.cs) — 신규: 자유 가입 페이지
+- src/Latch.Server/Pages/Setup.cshtml(.cs) — /Register로 리다이렉트 (하위 호환)
+- src/Latch.Server/Pages/Index.cshtml.cs — 로그인 계정의 PC만 조회
+- src/Latch.Server/Pages/Device.cshtml.cs — 소유자 확인 추가
+- src/Latch.Server/Pages/Shared/_Layout.cshtml — 헤더에 로그인 아이디 표시
+- tests/Latch.Tests/ServerTests.cs — 계정 분리 테스트 추가, SeedAccountAsync·LoginOnlyAsync 헬퍼 도입
+
+## 2026-11-20 | 17fef1f
 
 - scripts/uninstall-agent.bat — 더블클릭 제거: 관리자 상승, Y/N 확인, 임시 복사본으로 uninstall-agent.ps1 실행 (설치 폴더 안에서도 동작)
 - scripts/uninstall-agent.ps1 — 작업 위치를 TEMP로 옮겨 설치 폴더 삭제 실패 방지, 남은 폴더 경고

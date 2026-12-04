@@ -74,3 +74,9 @@
 - 요청: 삭제 프로그램 작성
 - 행동: uninstall-agent.bat 추가, ps1 보강, 패키지·README·웹 안내 반영. 2026-11-20 브랜치
 - 확인: 가짜 ps1로 자기 폴더 삭제·취소 경로 검증, 실제 ps1 미설치 상태 실행, stderr 0바이트
+
+## 다중 계정 지원 (2026-11-28)
+- 요청: 계정마다 다른 PC를 관리할 수 있게 (자유 가입 + 독립 계정)
+- 행동: Username(AdminAccount)·AccountId(Device, PairingCode) 추가. /Register 신규. Login 아이디 필드 추가. 계정별 디바이스 필터링. 소유자 확인 추가.
+- 결정: 기존 NAS DB 호환은 ALTER TABLE ADD COLUMN DEFAULT로 처리 (EF 마이그레이션 대신). 기존 계정 Username='admin', AccountId=1.
+- 확인: 테스트 30개 통과. SeedAccountAsync 헬퍼로 레이트리밋 소진 없이 다중 계정 테스트.

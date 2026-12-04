@@ -6,3 +6,4 @@ tests/
 .git/
 .vs/
 claude_logs/
+android/
